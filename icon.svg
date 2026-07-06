@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="周期小记图标">
+  <rect width="512" height="512" rx="112" fill="#fff9fb"/>
+  <path d="M256 82c82 92 128 165 128 230 0 74-55 128-128 128s-128-54-128-128c0-65 46-138 128-230Z" fill="#e85d84"/>
+  <path d="M184 312c0 42 31 72 72 72s72-30 72-72" fill="none" stroke="#fff9fb" stroke-width="26" stroke-linecap="round"/>
+  <circle cx="340" cy="146" r="38" fill="#c9eadf"/>
+  <circle cx="176" cy="154" r="30" fill="#d9d0ff"/>
+</svg>

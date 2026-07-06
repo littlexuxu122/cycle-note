@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f7dfe6" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="周期小记" />
+    <title>周期小记</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="todayLabel">今天</p>
+          <h1>周期小记</h1>
+        </div>
+        <button class="icon-button" id="openMore" type="button" aria-label="打开更多">⋯</button>
+      </header>
+
+      <main>
+        <section class="view active" id="view-today" aria-labelledby="today-title">
+          <div class="hero-status">
+            <div>
+              <p class="status-kicker" id="phaseLabel">还没有记录</p>
+              <h2 id="primaryStatus">先记一次开始日期</h2>
+              <p id="secondaryStatus">之后我会帮你算周期、经期和下次预计日期。</p>
+            </div>
+            <div class="cycle-mark" aria-hidden="true">
+              <span id="cycleDay">--</span>
+              <small>天</small>
+            </div>
+          </div>
+
+          <div class="quick-actions" aria-label="快速记录">
+            <button class="primary-action" id="startToday" type="button">
+              <span>来了</span>
+              <small>记录今天开始</small>
+            </button>
+            <button class="primary-action secondary" id="endToday" type="button">
+              <span>结束了</span>
+              <small>记录今天结束</small>
+            </button>
+          </div>
+          <button class="text-action" id="openBackfill" type="button">补录或改日期</button>
+
+          <section class="care-panel" id="pmsPanel" hidden>
+            <p class="panel-label">经前保护</p>
+            <h3 id="pmsTitle">这几天先别为难自己</h3>
+            <p id="pmsCopy">情绪更容易被放大时，先照顾身体，再处理事情。</p>
+            <div class="mood-grid" id="comfortButtons"></div>
+          </section>
+
+          <section class="today-strip">
+            <div>
+              <span>最近一次</span>
+              <strong id="lastPeriodSummary">暂无记录</strong>
+            </div>
+            <button id="openOptionalLog" type="button">顺手记一下</button>
+          </section>
+
+          <section class="knowledge-peek">
+            <div>
+              <p class="panel-label">今天的小知识</p>
+              <h3 id="knowledgeTitle">去医院时，最有用的是最近几次开始和结束日期。</h3>
+            </div>
+            <button id="openKnowledge" type="button">看看</button>
+          </section>
+        </section>
+
+        <section class="view" id="view-records" aria-labelledby="records-title">
+          <div class="section-head">
+            <h2 id="records-title">记录</h2>
+            <button class="small-button" id="addRecord" type="button">新增</button>
+          </div>
+          <div class="record-list" id="recordList"></div>
+        </section>
+
+        <section class="view" id="view-knowledge" aria-labelledby="knowledge-title">
+          <div class="section-head">
+            <h2 id="knowledge-title">科普</h2>
+          </div>
+          <div class="care-panel always-care">
+            <p class="panel-label">经前照顾</p>
+            <h3>情绪快被点燃时，先保护自己</h3>
+            <p>如果你发现自己突然烦躁、想哭、焦虑或很容易发火，可以先按下面的状态选一个。这里不要求你记录，只是给你一个当下能用的小动作。</p>
+            <div class="mood-grid" id="knowledgeComfortButtons"></div>
+          </div>
+          <div class="knowledge-list" id="knowledgeList"></div>
+        </section>
+
+      </main>
+
+      <nav class="bottom-nav" aria-label="主导航">
+        <button class="active" data-view="today" type="button">今天</button>
+        <button data-view="records" type="button">记录</button>
+        <button data-view="knowledge" type="button">科普</button>
+      </nav>
+    </div>
+
+    <div class="modal" id="modal" aria-hidden="true">
+      <div class="modal-backdrop" data-close-modal></div>
+      <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-head">
+          <h2 id="modalTitle">记录</h2>
+          <button class="icon-button" data-close-modal type="button" aria-label="关闭">×</button>
+        </div>
+        <div id="modalBody"></div>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>

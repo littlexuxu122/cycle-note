@@ -1,0 +1,17 @@
+{
+  "name": "周期小记",
+  "short_name": "周期小记",
+  "description": "一个手机优先的经期记录和经前保护小工具。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fff9fb",
+  "theme_color": "#f7dfe6",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
