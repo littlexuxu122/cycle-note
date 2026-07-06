@@ -407,7 +407,7 @@ function openRecordForm(record = null) {
   openModal(
     record ? "编辑记录" : "补录",
     `
-      <form class="form-grid" id="recordForm">
+      <div class="form-grid" id="recordForm">
         <input type="hidden" name="id" value="${item.id}" />
         <label>开始日期
           <input type="date" name="startDate" value="${item.startDate}" required />
@@ -415,6 +415,7 @@ function openRecordForm(record = null) {
         <label>结束日期
           <input type="date" name="endDate" value="${item.endDate || ""}" />
         </label>
+        <button class="main inline-save" type="button" data-close-modal data-save-form="recordForm">${record ? "保存修改" : "保存补录"}</button>
         <div class="option-row">
           <label>流量
             <select name="flow">
@@ -437,9 +438,8 @@ function openRecordForm(record = null) {
         </label>
         <div class="modal-actions">
           <button type="button" data-close-modal>取消</button>
-          <button class="main" type="submit">保存</button>
         </div>
-      </form>
+      </div>
     `,
   );
 }
@@ -451,8 +451,20 @@ function optionHTML(options, current) {
 }
 
 function saveRecordFromForm(form) {
-  const formData = new FormData(form);
-  const data = Object.fromEntries(formData.entries());
+  try {
+    const data = {
+      id: form.querySelector('[name="id"]')?.value || "",
+      startDate: form.querySelector('[name="startDate"]')?.value || "",
+      endDate: form.querySelector('[name="endDate"]')?.value || "",
+      flow: form.querySelector('[name="flow"]')?.value || "",
+      pain: form.querySelector('[name="pain"]')?.value || "",
+      mood: form.querySelector('[name="mood"]')?.value || "",
+      notes: form.querySelector('[name="notes"]')?.value || "",
+    };
+    if (!data.startDate) {
+      toast("请选择开始日期");
+      return;
+    }
   if (data.endDate && dayDiff(data.startDate, data.endDate) < 0) {
     toast("结束日期不能早于开始日期");
     return;
@@ -469,13 +481,16 @@ function saveRecordFromForm(form) {
   closeModal();
   render();
   toast("已保存");
+  } catch {
+    toast("保存失败，请再试一次");
+  }
 }
 
 function openOptionalLog() {
   openModal(
     "顺手记一下",
     `
-      <form class="form-grid" id="dailyLogForm">
+      <div class="form-grid" id="dailyLogForm">
         <label>日期
           <input type="date" name="date" value="${todayISO()}" required />
         </label>
@@ -492,15 +507,20 @@ function openOptionalLog() {
         </label>
         <div class="modal-actions">
           <button type="button" data-close-modal>取消</button>
-          <button class="main" type="submit">保存</button>
+          <button class="main" type="button" data-close-modal data-save-form="dailyLogForm">保存</button>
         </div>
-      </form>
+      </div>
     `,
   );
 }
 
 function saveDailyLog(form) {
-  const data = Object.fromEntries(new FormData(form).entries());
+  const data = {
+    date: form.querySelector('[name="date"]')?.value || todayISO(),
+    mood: form.querySelector('[name="mood"]')?.value || "",
+    body: form.querySelector('[name="body"]')?.value || "",
+    notes: form.querySelector('[name="notes"]')?.value || "",
+  };
   state.dailyLogs = state.dailyLogs.filter((item) => item.date !== data.date);
   state.dailyLogs.push({ ...data, id: uid() });
   saveState();
@@ -603,22 +623,22 @@ function importData() {
   openModal(
     "导入备份",
     `
-      <form class="form-grid" id="importForm">
+      <div class="form-grid" id="importForm">
         <label>粘贴之前导出的 JSON
           <textarea name="json" required></textarea>
         </label>
         <div class="modal-actions">
           <button type="button" data-close-modal>取消</button>
-          <button class="main" type="submit">导入</button>
+          <button class="main" type="button" data-close-modal data-save-form="importForm">导入</button>
         </div>
-      </form>
+      </div>
     `,
   );
 }
 
 function saveImport(form) {
   try {
-    const parsed = JSON.parse(new FormData(form).get("json"));
+    const parsed = JSON.parse(form.querySelector('[name="json"]')?.value || "");
     if (!Array.isArray(parsed.periods)) throw new Error("bad format");
     state = {
       periods: parsed.periods,
@@ -684,9 +704,28 @@ function bindEvents() {
     button.addEventListener("click", () => setView(button.dataset.view));
   });
 
-  document.addEventListener("click", (event) => {
+  const handleModalAction = (event) => {
     const close = event.target.closest("[data-close-modal]");
-    if (close) closeModal();
+    if (close) {
+      const saveFormId = close.getAttribute("data-save-form");
+      if (saveFormId) {
+        event.preventDefault();
+        const form = document.getElementById(saveFormId);
+        if (form?.id === "recordForm") saveRecordFromForm(form);
+        if (form?.id === "dailyLogForm") saveDailyLog(form);
+        if (form?.id === "importForm") saveImport(form);
+        if (!form) toast("没有找到要保存的表单");
+      } else {
+        closeModal();
+      }
+      return;
+    }
+  };
+
+  document.addEventListener("pointerdown", handleModalAction, true);
+
+  document.addEventListener("click", (event) => {
+    handleModalAction(event);
 
     const comfort = event.target.closest("[data-comfort]");
     if (comfort) openComfort(comfort.dataset.comfort);
