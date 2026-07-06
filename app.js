@@ -415,7 +415,6 @@ function openRecordForm(record = null) {
         <label>结束日期
           <input type="date" name="endDate" value="${item.endDate || ""}" />
         </label>
-        <button class="main inline-save" type="button" data-close-modal data-save-form="recordForm">${record ? "保存修改" : "保存补录"}</button>
         <div class="option-row">
           <label>流量
             <select name="flow">
@@ -438,6 +437,7 @@ function openRecordForm(record = null) {
         </label>
         <div class="modal-actions">
           <button type="button" data-close-modal>取消</button>
+          <button class="main" type="button" data-close-modal data-save-form="recordForm">${record ? "保存修改" : "保存补录"}</button>
         </div>
       </div>
     `,
